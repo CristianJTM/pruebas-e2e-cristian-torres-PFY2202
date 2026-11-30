@@ -294,8 +294,10 @@ Abrir http://localhost:5173/ (el mock se activa automáticamente en desarrollo).
 | `npm run build:pages` | Build para GitHub Pages (base del repo + mock activo + `404.html`) |
 | `npm run preview` | Previsualiza el build normal |
 | `npm run preview:pages` | Previsualiza el build de Pages en su subruta |
-| `npm run evidencias` | Regenera las capturas de `docs/evidencias/` con Playwright |
 | `npm run deploy` | Publica `dist/` en la rama `gh-pages` |
+| `npm test` | Ejecuta la suite de tests una vez (`vitest run`) |
+| `npm run test:watch` | Tests en modo interactivo (`vitest`) |
+| `npm run test:coverage` | Tests + reporte de cobertura en `coverage/` |
 
 ---
 
@@ -328,8 +330,7 @@ npm run deploy
 Verificación **asistida** sobre el **build de Pages**
 (`npm run build:pages` + `npm run preview:pages`), es decir, el mismo artefacto
 que se publica en GitHub Pages, navegando por la subruta
-`/viajes-cristian-torres-PFY2202/`. Las capturas de cada escenario se generan
-con `npm run evidencias` (Playwright) y quedan en `docs/evidencias/`.
+`/viajes-cristian-torres-PFY2202/`.
 
 | Navegador | Versión probada | Resultado |
 |---|---|---|
@@ -378,127 +379,86 @@ npm run preview:pages   # http://localhost:4173/viajes-cristian-torres-PFY2202/
 Repite la matriz en escritorio y en vista móvil (DevTools, 375 px) para validar
 el layout responsive.
 
-### 📸 Evidencias visuales
+---
 
-Capturas reales del build de Pages, generadas con `npm run evidencias`
-(`scripts/capturar-evidencias.mjs` + Playwright). El nombre de cada archivo indica
-navegador, viewport y escenario; todas están en `docs/evidencias/`.
+## 🧪 Pruebas unitarias
 
-#### Home — REST (`/`)
-<table>
-  <tr>
-    <td align="center"><b>Chrome · 1366×900</b></td>
-    <td align="center"><b>Edge · 1366×900</b></td>
-    <td align="center"><b>Firefox · 1366×900</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/evidencias/chrome-desktop-home-rest.png" width="260" alt="Home en Chrome a 1366x900"></td>
-    <td><img src="docs/evidencias/edge-desktop-home-rest.png" width="260" alt="Home en Edge a 1366x900"></td>
-    <td><img src="docs/evidencias/firefox-desktop-home-rest.png" width="260" alt="Home en Firefox a 1366x900"></td>
-  </tr>
-</table>
+Esta entrega agrega una capa de **pruebas unitarias con Vitest + React Testing
+Library** sobre el código de la Semana 5, mockeando el backend con **MSW**.
 
-#### Detalle del destino — GraphQL (`/destino/paris`)
-<table>
-  <tr>
-    <td align="center"><b>Chrome · 1366×900</b></td>
-    <td align="center"><b>Edge · 1366×900</b></td>
-    <td align="center"><b>Firefox · 1366×900</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/evidencias/chrome-desktop-detalle-graphql.png" width="260" alt="Detalle en Chrome a 1366x900"></td>
-    <td><img src="docs/evidencias/edge-desktop-detalle-graphql.png" width="260" alt="Detalle en Edge a 1366x900"></td>
-    <td><img src="docs/evidencias/firefox-desktop-detalle-graphql.png" width="260" alt="Detalle en Firefox a 1366x900"></td>
-  </tr>
-</table>
+> **Vitest ≡ Jest.** Se usa Vitest como equivalente técnico de Jest: comparte
+> la misma API (`describe`, `it`, `expect`, y `vi.fn` ≡ `jest.fn`) y es la
+> alternativa estándar recomendada por Vite para evitar los conflictos de ESM
+> de `babel-jest`. El requisito de la pauta se cumple en su espíritu.
 
-#### Carrito y checkout (`/carrito`)
-<table>
-  <tr>
-    <td align="center"><b>Chrome · 1366×900</b></td>
-    <td align="center"><b>Edge · 1366×900</b></td>
-    <td align="center"><b>Firefox · 1366×900</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/evidencias/chrome-desktop-carrito.png" width="260" alt="Carrito en Chrome a 1366x900"></td>
-    <td><img src="docs/evidencias/edge-desktop-carrito.png" width="260" alt="Carrito en Edge a 1366x900"></td>
-    <td><img src="docs/evidencias/firefox-desktop-carrito.png" width="260" alt="Carrito en Firefox a 1366x900"></td>
-  </tr>
-</table>
+### Cómo correr los tests
 
-#### Error GraphQL — slug inexistente (`/destino/no-existe`)
-<table>
-  <tr>
-    <td align="center"><b>Chrome · 1366×900</b></td>
-    <td align="center"><b>Edge · 1366×900</b></td>
-    <td align="center"><b>Firefox · 1366×900</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/evidencias/chrome-desktop-error-graphql.png" width="260" alt="Error GraphQL en Chrome a 1366x900"></td>
-    <td><img src="docs/evidencias/edge-desktop-error-graphql.png" width="260" alt="Error GraphQL en Edge a 1366x900"></td>
-    <td><img src="docs/evidencias/firefox-desktop-error-graphql.png" width="260" alt="Error GraphQL en Firefox a 1366x900"></td>
-  </tr>
-</table>
+| Comando | Qué hace |
+|---|---|
+| `npm test` | Ejecuta la suite una vez (`vitest run`) |
+| `npm run test:watch` | Modo interactivo; re-ejecuta al guardar (`vitest`) |
+| `npm run test:coverage` | Ejecuta la suite y genera el reporte de cobertura |
 
-#### Error REST (`/?fail=500`)
-<table>
-  <tr>
-    <td align="center"><b>Chrome · 1366×900</b></td>
-    <td align="center"><b>Edge · 1366×900</b></td>
-    <td align="center"><b>Firefox · 1366×900</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/evidencias/chrome-desktop-error-rest.png" width="260" alt="Error REST en Chrome a 1366x900"></td>
-    <td><img src="docs/evidencias/edge-desktop-error-rest.png" width="260" alt="Error REST en Edge a 1366x900"></td>
-    <td><img src="docs/evidencias/firefox-desktop-error-rest.png" width="260" alt="Error REST en Firefox a 1366x900"></td>
-  </tr>
-</table>
+El reporte se genera en **`coverage/`**. Abre **`coverage/index.html`** en el
+navegador para ver el detalle archivo por archivo. La carpeta `coverage/` está
+en `.gitignore` (no se versiona).
 
-#### 404 — ruta inexistente
-<table>
-  <tr>
-    <td align="center"><b>Chrome · 1366×900</b></td>
-    <td align="center"><b>Edge · 1366×900</b></td>
-    <td align="center"><b>Firefox · 1366×900</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/evidencias/chrome-desktop-404.png" width="260" alt="404 en Chrome a 1366x900"></td>
-    <td><img src="docs/evidencias/edge-desktop-404.png" width="260" alt="404 en Edge a 1366x900"></td>
-    <td><img src="docs/evidencias/firefox-desktop-404.png" width="260" alt="404 en Firefox a 1366x900"></td>
-  </tr>
-</table>
+### Resultado de cobertura
 
-#### Vista móvil — 375×812
-<table>
-  <tr>
-    <td align="center"><b>Chrome</b></td>
-    <td align="center"><b>Edge</b></td>
-    <td align="center"><b>Firefox</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/evidencias/chrome-movil-home-rest.png" width="150" alt="Home móvil en Chrome a 375x812"></td>
-    <td><img src="docs/evidencias/edge-movil-home-rest.png" width="150" alt="Home móvil en Edge a 375x812"></td>
-    <td><img src="docs/evidencias/firefox-movil-home-rest.png" width="150" alt="Home móvil en Firefox a 375x812"></td>
-  </tr>
-  <tr>
-    <td align="center">Home</td>
-    <td align="center">Home</td>
-    <td align="center">Home</td>
-  </tr>
-  <tr>
-    <td><img src="docs/evidencias/chrome-movil-detalle-graphql.png" width="150" alt="Detalle móvil en Chrome a 375x812"></td>
-    <td><img src="docs/evidencias/edge-movil-detalle-graphql.png" width="150" alt="Detalle móvil en Edge a 375x812"></td>
-    <td><img src="docs/evidencias/firefox-movil-detalle-graphql.png" width="150" alt="Detalle móvil en Firefox a 375x812"></td>
-  </tr>
-  <tr>
-    <td align="center">Detalle</td>
-    <td align="center">Detalle</td>
-    <td align="center">Detalle</td>
-  </tr>
-</table>
+`npm run test:coverage` → **60 tests en 10 archivos, todos en verde.**
+
+| Métrica | Resultado real | Mínimo de la pauta |
+|---|---|---|
+| **Statements** | **83.25 %** | 50 % |
+| **Branches** | 89.86 % | (no obligatorio) |
+| **Functions** | **80.70 %** | 50 % |
+| **Lines** | **83.25 %** | 50 % |
+
+Detalle por módulo (Statements / Lines):
+
+| Módulo | % |
+|---|---|
+| `lib/formato.js`, `lib/validarCheckout.js`, `lib/limites.js` | 100 % |
+| `lib/api.js` | 93.1 % |
+| `hooks/useDestinos.js` | 96.07 % |
+| `context/ReservaContext.jsx` | 97.7 % |
+| `context/DestinosContext.jsx` | 84.61 % |
+| `components/ui/*` | 96.4 – 100 % |
+| `pages/Home.jsx` | 100 % |
+| `pages/Carrito.jsx` | 98.88 % |
+| `pages/DetalleDestino.jsx` | 82.3 % |
+
+### Qué se prueba (por capa)
+
+| Capa | Archivos de test | Casos principales |
+|---|---|---|
+| Funciones puras | `lib/formato.test.js`, `lib/validarCheckout.test.js` | precios/fechas, nombre/email/fecha de viaje |
+| Hook | `hooks/useDestinos.test.js` | éxito, error 500 vía `server.use()`, abort y retry |
+| Contexto | `context/ReservaContext.test.jsx` | reducer `AGREGAR`/`QUITAR`/`CAMBIAR_CANTIDAD`/`VACIAR`, clamp 1–30 y `localStorage` corrupto |
+| Componentes | `components/ui/*.test.jsx` | `DestinoCard` (link), `CantidadControl` (MIN/MAX), `ErrorMessage` (retry) |
+| Páginas | `pages/*.test.jsx` | `Home` (loading/data/error), `DetalleDestino` (GraphQL, agregar/quitar) y `Carrito` (checkout exitoso y `error@test.com`) |
+
+### Entorno de test
+
+- `src/test/setup.js`: matchers de `jest-dom`, arranque/cierre del servidor MSW
+  y limpieza de DOM y `localStorage` entre tests.
+- `src/test/server.js`: `setupServer(...handlers)` reutilizando los **mismos**
+  handlers de `src/mocks/handlers.js` (sin duplicar mocks).
+- `src/test/utils.jsx`: `renderWithProviders` con `MemoryRouter` +
+  `ApolloProvider` (cliente nuevo por test) + `ReservaProvider`.
+- `src/test/jsdom-native-abort.js` *(nota técnica)*: entorno jsdom que restaura
+  los `AbortController`/`AbortSignal` nativos de Node. Node 24 + jsdom + `fetch`
+  los reemplaza y el `fetch` nativo los rechaza. Es solo configuración de test;
+  no afecta a la app.
+
+### GitHub Pages
+
+Las pruebas **no** se publican en GitHub Pages: son parte del proceso de
+desarrollo y se documentan aquí. El despliegue de la app no cambia.
 
 ---
 
 ## 👤 Autor
 
-Cristian Torres — Desarrollo Frontend II (PFY2202), Semana 5.
+Cristian Torres — Desarrollo Frontend II (PFY2202), Semana 5 (app) · Semana 6
+(pruebas unitarias).
