@@ -14,7 +14,7 @@ carga, error y datos vacíos. El usuario puede **agregarlos a una reserva**
 (carrito), ajustar pasajeros/noches y confirmar el checkout contra el mock
 GraphQL.
 
-> **Demo:** https://cristianjtm.github.io/viajes-cristian-torres-PFY2202/
+> **Demo:** https://cristianjtm.github.io/pruebas-unitarias-cristian-torres-PFY2202/
 
 ---
 
@@ -49,8 +49,6 @@ GraphQL.
   de reintento (REST) y mensaje amigable si no hay vuelos/hoteles.
 - **Ruteo SPA** con `Link`/`NavLink` (sin recargas de página).
 - **404** para rutas inexistentes.
-- **Listo para GitHub Pages** (base dinámica, `basename` del router y
-  `404.html` para deep links).
 
 ---
 
@@ -117,11 +115,9 @@ src/
 - **500** → `{ error: 'Error del servidor' }` si se agrega `?fail=500`.
 
 **Cómo probar el error REST:** abre `/?fail=500` (en local
-`http://localhost:5173/?fail=500`, en Pages
-`https://cristianjtm.github.io/viajes-cristian-torres-PFY2202/?fail=500`). Home
-muestra `ErrorMessage` con el botón **Reintentar**. Mientras el parámetro siga
-en la URL el reintento volverá a fallar: es intencional, para demostrar el
-estado de error.
+`http://localhost:5173/?fail=500`). Home muestra `ErrorMessage` con el botón
+**Reintentar**. Mientras el parámetro siga en la URL el reintento volverá a
+fallar: es intencional, para demostrar el estado de error.
 
 ### GraphQL — `POST /graphql`
 
@@ -291,46 +287,17 @@ Abrir http://localhost:5173/ (el mock se activa automáticamente en desarrollo).
 |---|---|
 | `npm run dev` | Dev server con mock activo |
 | `npm run build` | Build normal (mock desactivado) |
-| `npm run build:pages` | Build para GitHub Pages (base del repo + mock activo + `404.html`) |
 | `npm run preview` | Previsualiza el build normal |
-| `npm run preview:pages` | Previsualiza el build de Pages en su subruta |
-| `npm run deploy` | Publica `dist/` en la rama `gh-pages` |
 | `npm test` | Ejecuta la suite de tests una vez (`vitest run`) |
 | `npm run test:watch` | Tests en modo interactivo (`vitest`) |
 | `npm run test:coverage` | Tests + reporte de cobertura en `coverage/` |
 
 ---
 
-## 🌐 Despliegue en GitHub Pages
-
-El repositorio ya está configurado (`origin` → `CristianJTM/viajes-cristian-torres-PFY2202`)
-y GitHub Pages sirve la rama `gh-pages`.
-
-Para publicar cambios:
-
-```bash
-git add .
-git commit -m "feat: descripción del cambio"
-git push origin main
-npm run deploy
-```
-
-`predeploy` ejecuta `build:pages`, que:
-
-- aplica `base = '/viajes-cristian-torres-PFY2202/'`,
-- activa MSW también en producción (`MODE === 'pages'`),
-- genera `dist/404.html` para que los deep links (`/destino/paris`) funcionen,
-- genera `dist/.nojekyll` para que Jekyll no interfiera con los archivos del
-  SPA en GitHub Pages.
-
----
-
 ## ✅ Pruebas en navegadores
 
-Verificación **asistida** sobre el **build de Pages**
-(`npm run build:pages` + `npm run preview:pages`), es decir, el mismo artefacto
-que se publica en GitHub Pages, navegando por la subruta
-`/viajes-cristian-torres-PFY2202/`.
+Verificación **asistida** sobre el **build de producción**
+(`npm run build` + `npm run preview`), navegando por las rutas de la SPA.
 
 | Navegador | Versión probada | Resultado |
 |---|---|---|
@@ -353,16 +320,16 @@ que se publica en GitHub Pages, navegando por la subruta
 | 9 | Checkout válido → código `RSV-…`, total y carrito vaciado | ✅ | ✅ | ✅ |
 | 10 | Email `error@test.com` → error visible y carrito conservado | ✅ | ✅ | ✅ |
 | 11 | Submit inválido → errores inline (nombre, email, fecha) | ✅ | ✅ | ✅ |
-| 12 | Deep links bajo la subruta de Pages (`/carrito`, `/destino/:slug`) | ✅ | ✅ | ✅ |
+| 12 | Deep links (`/carrito`, `/destino/:slug`) | ✅ | ✅ | ✅ |
 
 ### Cómo reproducir
 
 ```bash
-npm run build:pages
-npm run preview:pages   # http://localhost:4173/viajes-cristian-torres-PFY2202/
+npm run build
+npm run preview   # http://localhost:4173/
 ```
 
-1. Abre la raíz de la subruta y espera ~1 s: aparecen los 4 destinos (REST).
+1. Abre `http://localhost:4173/` y espera ~1 s: aparecen los 4 destinos (REST).
 2. Entra a `/destino/paris` y espera ~1 s: 3 vuelos y 3 hoteles (GraphQL).
 3. Abre `/destino/no-existe`: `ErrorMessage` de GraphQL (HTTP 200 con `errors`).
 4. Abre `/?fail=500`: `ErrorMessage` de REST con botón **Reintentar**.
@@ -373,8 +340,7 @@ npm run preview:pages   # http://localhost:4173/viajes-cristian-torres-PFY2202/
 9. Confirma con datos válidos: código `RSV-…`, total y carrito vaciado.
 10. Confirma con `error@test.com`: error visible y los ítems se conservan.
 11. Envía el formulario vacío: errores inline en nombre, email y fecha.
-12. Abre directo `/carrito` y `/destino/paris`: los deep links resuelven
-    gracias a `404.html`.
+12. Abre directo `/carrito` y `/destino/paris`: las rutas resuelven en la SPA.
 
 Repite la matriz en escritorio y en vista móvil (DevTools, 375 px) para validar
 el layout responsive.
@@ -454,7 +420,7 @@ Detalle por módulo (Statements / Lines):
 ### GitHub Pages
 
 Las pruebas **no** se publican en GitHub Pages: son parte del proceso de
-desarrollo y se documentan aquí. El despliegue de la app no cambia.
+desarrollo y se documentan aquí.
 
 ---
 
