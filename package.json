@@ -13,7 +13,6 @@
     "postbuild:pages": "node scripts/postbuild.mjs",
     "predeploy": "npm run build:pages",
     "deploy": "gh-pages -d dist --dotfiles",
-    "evidencias": "npm run build:pages && node scripts/capturar-evidencias.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
@@ -36,7 +35,6 @@
     "gh-pages": "^6.1.1",
     "jsdom": "^31.0.1",
     "msw": "^2.4.9",
-    "playwright": "^1.65.1",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.13",
     "vite": "^5.4.8",
