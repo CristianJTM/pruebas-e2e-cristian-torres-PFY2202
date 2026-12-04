@@ -371,28 +371,47 @@ en `.gitignore` (no se versiona).
 
 ### Resultado de cobertura
 
-`npm run test:coverage` → **60 tests en 10 archivos, todos en verde.**
+`npm run test:coverage` → **76 tests en 12 archivos, todos en verde.**
 
 | Métrica | Resultado real | Mínimo de la pauta |
 |---|---|---|
-| **Statements** | **83.25 %** | 50 % |
-| **Branches** | 89.86 % | (no obligatorio) |
-| **Functions** | **80.70 %** | 50 % |
-| **Lines** | **83.25 %** | 50 % |
+| **Statements** | **85.50 %** | 50 % |
+| **Branches** | 92.47 % | (no obligatorio) |
+| **Functions** | **87.71 %** | 50 % |
+| **Lines** | **85.50 %** | 50 % |
 
-Detalle por módulo (Statements / Lines):
+Reporte completo generado por Vitest (Stmts / Branch / Funcs / Lines):
 
-| Módulo | % |
-|---|---|
-| `lib/formato.js`, `lib/validarCheckout.js`, `lib/limites.js` | 100 % |
-| `lib/api.js` | 93.1 % |
-| `hooks/useDestinos.js` | 96.07 % |
-| `context/ReservaContext.jsx` | 97.7 % |
-| `context/DestinosContext.jsx` | 84.61 % |
-| `components/ui/*` | 96.4 – 100 % |
-| `pages/Home.jsx` | 100 % |
-| `pages/Carrito.jsx` | 98.88 % |
-| `pages/DetalleDestino.jsx` | 82.3 % |
+| Archivo | % Stmts | % Branch | % Funcs | % Lines |
+|---|---|---|---|---|
+| `src/App.jsx` | 0 | 0 | 0 | 0 |
+| `src/components/layout/AppLayout.jsx` | 0 | 0 | 0 | 0 |
+| `src/components/layout/Navbar.jsx` | 0 | 0 | 0 | 0 |
+| `src/components/ui/CantidadControl.jsx` | 100 | 100 | 100 | 100 |
+| `src/components/ui/DestinoCard.jsx` | 100 | 100 | 100 | 100 |
+| `src/components/ui/ErrorMessage.jsx` | 100 | 100 | 100 | 100 |
+| `src/components/ui/HotelCard.jsx` | 100 | 100 | 100 | 100 |
+| `src/components/ui/LoadingSpinner.jsx` | 100 | 100 | 100 | 100 |
+| `src/components/ui/ReservaExitosa.jsx` | 100 | 50 | 100 | 100 |
+| `src/components/ui/ResumenReserva.jsx` | 100 | 100 | 100 | 100 |
+| `src/components/ui/VueloCard.jsx` | 100 | 100 | 100 | 100 |
+| `src/context/DestinosContext.jsx` | 84.61 | 66.66 | 100 | 84.61 |
+| `src/context/ReservaContext.jsx` | 97.70 | 90.24 | 100 | 97.70 |
+| `src/hooks/useDestinos.js` | 96.07 | 85.71 | 100 | 96.07 |
+| `src/lib/api.js` | 93.10 | 71.42 | 100 | 93.10 |
+| `src/lib/apolloClient.js` | 0 | 0 | 0 | 0 |
+| `src/lib/formato.js` | 100 | 100 | 100 | 100 |
+| `src/lib/limites.js` | 100 | 100 | 100 | 100 |
+| `src/lib/validarCheckout.js` | 100 | 100 | 100 | 100 |
+| `src/pages/Carrito.jsx` | 98.88 | 97.91 | 81.81 | 98.88 |
+| `src/pages/DetalleDestino.jsx` | 100 | 96.77 | 100 | 100 |
+| `src/pages/Home.jsx` | 100 | 100 | 100 | 100 |
+| `src/pages/NotFound.jsx` | 0 | 0 | 0 | 0 |
+| **Total** | **85.50** | **92.47** | **87.71** | **85.50** |
+
+#### Captura del reporte
+
+![Reporte de cobertura de Vitest](docs/cobertura.png)
 
 ### Qué se prueba (por capa)
 
@@ -401,8 +420,8 @@ Detalle por módulo (Statements / Lines):
 | Funciones puras | `lib/formato.test.js`, `lib/validarCheckout.test.js` | precios/fechas, nombre/email/fecha de viaje |
 | Hook | `hooks/useDestinos.test.js` | éxito, error 500 vía `server.use()`, abort y retry |
 | Contexto | `context/ReservaContext.test.jsx` | reducer `AGREGAR`/`QUITAR`/`CAMBIAR_CANTIDAD`/`VACIAR`, clamp 1–30 y `localStorage` corrupto |
-| Componentes | `components/ui/*.test.jsx` | `DestinoCard` (link), `CantidadControl` (MIN/MAX), `ErrorMessage` (retry) |
-| Páginas | `pages/*.test.jsx` | `Home` (loading/data/error), `DetalleDestino` (GraphQL, agregar/quitar) y `Carrito` (checkout exitoso y `error@test.com`) |
+| Componentes | `components/ui/*.test.jsx` | `DestinoCard` (link), `CantidadControl` (MIN/MAX), `ErrorMessage` (retry), `VueloCard`/`HotelCard` (disponible/agotado, en reserva y disponibilidad) |
+| Páginas | `pages/*.test.jsx` | `Home` (loading/data/error), `DetalleDestino` (GraphQL, agregar/quitar vuelo y hotel, agotados, sin resultados y retry) y `Carrito` (checkout exitoso y `error@test.com`) |
 
 ### Entorno de test
 

@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router'
+import { graphql, HttpResponse } from 'msw'
+import { server } from '../test/server.js'
 import { renderWithProviders } from '../test/utils.jsx'
 import DetalleDestino from './DetalleDestino.jsx'
 
@@ -69,5 +71,93 @@ describe('DetalleDestino', () => {
     expect(
       screen.queryByRole('link', { name: /ver reserva/i }),
     ).not.toBeInTheDocument()
+  })
+
+  it('agrega y quita un hotel de la reserva', async () => {
+    const user = userEvent.setup()
+    renderDetalle('paris')
+
+    const titulo = await screen.findByText('Hôtel Le Meurice')
+    const tarjeta = titulo.closest('article')
+
+    await user.click(
+      within(tarjeta).getByRole('button', { name: /agregar a la reserva/i }),
+    )
+
+    expect(
+      within(tarjeta).getByRole('button', { name: /en la reserva/i }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      screen.getByRole('link', { name: /ver reserva/i }),
+    ).toBeInTheDocument()
+
+    await user.click(
+      within(tarjeta).getByRole('button', { name: /en la reserva/i }),
+    )
+
+    expect(
+      within(tarjeta).getByRole('button', { name: /agregar a la reserva/i }),
+    ).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('deshabilita los ítems agotados', async () => {
+    renderDetalle('paris')
+
+    const iberia = await screen.findByText('Iberia')
+    const tarjetaVuelo = iberia.closest('article')
+    expect(
+      within(tarjetaVuelo).getByRole('button', { name: /no disponible/i }),
+    ).toBeDisabled()
+
+    const petit = screen.getByText('Le Petit Château')
+    const tarjetaHotel = petit.closest('article')
+    expect(
+      within(tarjetaHotel).getByRole('button', { name: /no disponible/i }),
+    ).toBeDisabled()
+  })
+
+  it('muestra mensajes cuando no hay vuelos ni hoteles', async () => {
+    server.use(
+      graphql.query('DetalleDestino', () =>
+        HttpResponse.json({ data: { vuelos: [], hoteles: [] } }),
+      ),
+    )
+
+    renderDetalle('paris')
+
+    expect(
+      await screen.findByText('No hay vuelos disponibles para este destino.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('No hay hoteles disponibles para este destino.'),
+    ).toBeInTheDocument()
+  })
+
+  it('reintenta la consulta tras un error de GraphQL', async () => {
+    const user = userEvent.setup()
+    server.use(
+      graphql.query('DetalleDestino', () =>
+        HttpResponse.json({ errors: [{ message: 'Fallo temporal' }] }),
+      ),
+    )
+
+    renderDetalle('paris')
+
+    const alerta = await screen.findByRole('alert')
+    expect(alerta).toHaveTextContent(/Fallo temporal/i)
+
+    server.resetHandlers()
+    await user.click(screen.getByRole('button', { name: /reintentar/i }))
+
+    expect(await screen.findByText('Air France')).toBeInTheDocument()
+  })
+
+  it('muestra el país y la descripción del destino', async () => {
+    renderDetalle('paris')
+
+    await screen.findByText(/Francia/)
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/París/)
+    expect(screen.getByText(/Francia · /)).toBeInTheDocument()
   })
 })
