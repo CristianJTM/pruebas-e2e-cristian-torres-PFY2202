@@ -1,7 +1,11 @@
 # ✈️ Agencia de Viajes — PFY2202
 
-SPA de agencia de viajes para la actividad **sumativa de la Semana 5** de
+SPA de agencia de viajes para la actividad formativa de la **Semana 7** de
 **Desarrollo Frontend II (PFY2202)**.
+
+La aplicación nace en la Semana 5 y conserva las pruebas unitarias de la
+Semana 6. Esta entrega agrega **pruebas E2E con Cypress** sobre los flujos
+principales, sin modificar la lógica de negocio.
 
 La aplicación consume **dos APIs simuladas con MSW** al mismo tiempo:
 
@@ -14,7 +18,7 @@ carga, error y datos vacíos. El usuario puede **agregarlos a una reserva**
 (carrito), ajustar pasajeros/noches y confirmar el checkout contra el mock
 GraphQL.
 
-> **Demo:** https://cristianjtm.github.io/pruebas-unitarias-cristian-torres-PFY2202/
+> La app se ejecuta en local con MSW; no requiere un backend real.
 
 ---
 
@@ -28,6 +32,9 @@ GraphQL.
 | MSW 2.x | Mock de REST y GraphQL en el mismo service worker |
 | Apollo Client 3 | GraphQL (`useQuery` y `useMutation`) |
 | Tailwind CSS 3 | Estilos (PostCSS) |
+| Cypress 16 | Pruebas E2E contra el dev server con MSW activo |
+| `@testing-library/cypress` | Selectores por rol, texto y label en los specs E2E |
+| `start-server-and-test` | Levanta Vite, espera el puerto 5173 y ejecuta Cypress |
 
 ---
 
@@ -55,6 +62,18 @@ GraphQL.
 ## 📁 Estructura
 
 ```text
+cypress/
+├─ e2e/
+│  ├─ 01-navegacion.cy.js      # Home → detalle → 404 → vuelta
+│  ├─ 02-reserva.cy.js         # agregar vuelo + hotel → badge → carrito
+│  ├─ 03-checkout.cy.js        # formulario válido → RSV-… → carrito vacío
+│  └─ 04-manejo-errores.cy.js  # error@test.com, slug inválido, ?fail=500
+├─ support/
+│  ├─ commands.js              # comandos reutilizables de los flujos
+│  ├─ e2e.js                   # add-commands de Testing Library
+│  └─ fechas.js                # fecha futura dinámica para el checkout
+cypress.config.js              # baseUrl, viewport, timeouts y aislamiento
+
 src/
 ├─ mocks/
 │  ├─ catalogo.js         # FUENTE ÚNICA: destinos + vuelos + hoteles
@@ -286,11 +305,15 @@ Abrir http://localhost:5173/ (el mock se activa automáticamente en desarrollo).
 | Script | Descripción |
 |---|---|
 | `npm run dev` | Dev server con mock activo |
+| `npm run dev:e2e` | Dev server en el puerto 5173 con `--strictPort`, para Cypress |
 | `npm run build` | Build normal (mock desactivado) |
 | `npm run preview` | Previsualiza el build normal |
 | `npm test` | Ejecuta la suite de tests una vez (`vitest run`) |
 | `npm run test:watch` | Tests en modo interactivo (`vitest`) |
 | `npm run test:coverage` | Tests + reporte de cobertura en `coverage/` |
+| `npm run cy:open` | Abre Cypress en modo interactivo |
+| `npm run cy:run` | Ejecuta Cypress headless contra un server ya levantado |
+| `npm run e2e` | Todo-en-uno: levanta Vite, espera 5173, corre Cypress y apaga el server |
 
 ---
 
@@ -375,10 +398,10 @@ en `.gitignore` (no se versiona).
 
 | Métrica | Resultado real | Mínimo de la pauta |
 |---|---|---|
-| **Statements** | **85.50 %** | 50 % |
+| **Statements** | **85.50 %** | 60 % |
 | **Branches** | 92.47 % | (no obligatorio) |
-| **Functions** | **87.71 %** | 50 % |
-| **Lines** | **85.50 %** | 50 % |
+| **Functions** | **87.71 %** | 60 % |
+| **Lines** | **85.50 %** | 60 % |
 
 Reporte completo generado por Vitest (Stmts / Branch / Funcs / Lines):
 
@@ -436,14 +459,85 @@ Reporte completo generado por Vitest (Stmts / Branch / Funcs / Lines):
   los reemplaza y el `fetch` nativo los rechaza. Es solo configuración de test;
   no afecta a la app.
 
-### GitHub Pages
+---
 
-Las pruebas **no** se publican en GitHub Pages: son parte del proceso de
-desarrollo y se documentan aquí.
+## 🧭 Pruebas E2E (Cypress)
+
+Esta entrega agrega **4 specs con 7 pruebas E2E** que recorren los flujos
+principales de la app como lo haría un usuario. Corren contra el **dev server
+real** (`npm run dev:e2e`, puerto 5173) con **MSW activo**, reutilizando los
+mismos handlers REST/GraphQL que desarrollo y las pruebas unitarias. **No se
+usa `cy.intercept()`**: la app se prueba tal cual y MSW intercepta las
+peticiones en el navegador.
+
+### Cómo correrlas
+
+| Comando | Uso |
+|---|---|
+| `npm run e2e` | **Todo-en-uno**: levanta Vite, espera `http://localhost:5173`, corre los 4 specs en Chrome headless y apaga el server. Es el comando recomendado. |
+| `npm run cy:open` | Modo interactivo para desarrollo. Requiere tener `npm run dev:e2e` corriendo en otra terminal. |
+| `npm run cy:run` | Cypress headless contra un server ya levantado. |
+
+> Los mocks tienen `delay(1000)`. Cypress usa `defaultCommandTimeout: 6000` y
+> esperas implícitas de `findBy*`; no hay `cy.wait(...)` fijos.
+
+### Qué cubre cada spec
+
+| Spec | Pruebas | Flujo cubierto |
+|---|---:|---|
+| `01-navegacion.cy.js` | 2 | Home con 4 destinos → clic en París → detalle con vuelos/hoteles → ruta inválida → 404 → vuelta al Home. |
+| `02-reserva.cy.js` | 1 | Agregar `Air France` y `Hôtel Le Meurice` → badge del Navbar en 2 → carrito con subtotales `$920.000` / `$320.000` y total `$1.240.000`. |
+| `03-checkout.cy.js` | 1 | Formulario válido (nombre, email, fecha futura) → mutation `CrearReserva` → código `RSV-…` → carrito vacío. |
+| `04-manejo-errores.cy.js` | 3 | `error@test.com` conserva el carrito; slug inexistente muestra error GraphQL; `/?fail=500` muestra `ErrorMessage` con `Reintentar`. |
+
+### Evidencia de la corrida
+
+```text
+Cypress: 16.5.0
+Browser: Chrome 158 (headless)
+Specs:   4
+
+✔  01-navegacion.cy.js       00:04   2   2   -   -   -
+✔  02-reserva.cy.js          00:02   1   1   -   -   -
+✔  03-checkout.cy.js         00:04   1   1   -   -   -
+✔  04-manejo-errores.cy.js   00:09   3   3   -   -   -
+✔  All specs passed!         00:21   7   7   -   -   -
+
+Screenshots: 0
+Video: false
+Retries: 0
+```
+
+La suite completa se ejecutó **cinco veces consecutivas** con el mismo
+resultado: **7/7 pruebas verdes, 0 fallos**.
+
+### Nota técnica
+
+`@testing-library/cypress` v10 no expone `cy.queryByRole`. Para verificar que
+el panel de éxito **no** aparece después de un error de checkout se usa la
+forma nativa de Cypress:
+
+```js
+cy.contains('¡Reserva confirmada!').should('not.exist')
+```
+
+Además, `cypress.config.js` usa `modifyObstructiveCode: false` para que
+Cypress no reescriba `public/mockServiceWorker.js`. Sin ese ajuste, las
+navegaciones sucesivas con el service worker de MSW podían quedar esperando
+el evento `load` en Chrome.
+
+### Aislamiento y estado
+
+- Cada spec limpia `localStorage` en `beforeEach` (`cy.clearLocalStorage()`).
+- Cada test visita su propia URL; no depende del orden ni del estado de otro test.
+- El carrito se construye por UI con comandos reutilizables, no copiando
+  `localStorage`.
+- MSW no se resetea: sus handlers son deterministas y los errores se disparan
+  con los triggers existentes (`?fail=500`, `error@test.com`, slug inválido).
 
 ---
 
 ## 👤 Autor
 
-Cristian Torres — Desarrollo Frontend II (PFY2202), Semana 5 (app) · Semana 6
-(pruebas unitarias).
+Cristian Torres — Desarrollo Frontend II (PFY2202). Semana 5 (app) · Semana 6
+(pruebas unitarias) · Semana 7 (pruebas E2E con Cypress).
