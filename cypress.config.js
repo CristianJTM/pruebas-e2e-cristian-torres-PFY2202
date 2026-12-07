@@ -1,6 +1,9 @@
 import { defineConfig } from 'cypress'
 
 export default defineConfig({
+  // MSW sirve su worker desde public/mockServiceWorker.js. Evita que Cypress
+  // reescriba ese script y altere el registro del service worker.
+  modifyObstructiveCode: false,
   e2e: {
     baseUrl: 'http://localhost:5173',
     specPattern: 'cypress/e2e/**/*.cy.js',
