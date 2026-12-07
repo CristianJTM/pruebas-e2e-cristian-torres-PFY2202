@@ -3,6 +3,11 @@ coverage/
 dist/
 dist-ssr/
 
+# Cypress
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+
 .env
 .env.*
 !.env.example
