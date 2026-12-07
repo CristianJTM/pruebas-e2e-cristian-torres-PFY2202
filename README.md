@@ -508,6 +508,10 @@ Video: false
 Retries: 0
 ```
 
+#### Captura del reporte
+
+![Reporte de Cypress E2E](docs/cypress-e2e.png)
+
 La suite completa se ejecutó **cinco veces consecutivas** con el mismo
 resultado: **7/7 pruebas verdes, 0 fallos**.
 
