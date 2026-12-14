@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useMemo, useReducer } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+} from 'react'
 import { CANTIDAD_MAX, CANTIDAD_MIN } from '../lib/limites.js'
 
 const STORAGE_KEY = 'viajes:reserva:v1'
@@ -28,9 +34,10 @@ function cargarInicial() {
     if (!parseado || !Array.isArray(parseado.items)) return { items: [] }
 
     return {
-      items: parseado.items
-        .filter(esItemValido)
-        .map((item) => ({ ...item, cantidad: normalizarCantidad(item.cantidad) })),
+      items: parseado.items.filter(esItemValido).map((item) => ({
+        ...item,
+        cantidad: normalizarCantidad(item.cantidad),
+      })),
     }
   } catch {
     // Carrito corrupto o localStorage no disponible: se arranca vacío.
@@ -43,7 +50,9 @@ export function reducer(state, action) {
     case 'AGREGAR': {
       // Un mismo id no se duplica: el botón alterna agregar/quitar.
       if (state.items.some((item) => item.id === action.item.id)) return state
-      return { items: [...state.items, { ...action.item, cantidad: CANTIDAD_MIN }] }
+      return {
+        items: [...state.items, { ...action.item, cantidad: CANTIDAD_MIN }],
+      }
     }
     case 'QUITAR':
       return { items: state.items.filter((item) => item.id !== action.id) }
@@ -94,7 +103,9 @@ export function ReservaProvider({ children }) {
     }
   }, [state.items])
 
-  return <ReservaContext.Provider value={value}>{children}</ReservaContext.Provider>
+  return (
+    <ReservaContext.Provider value={value}>{children}</ReservaContext.Provider>
+  )
 }
 
 export function useReserva() {

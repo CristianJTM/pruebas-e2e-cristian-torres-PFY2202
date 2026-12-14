@@ -5,7 +5,9 @@ describe('Reserva', () => {
   })
 
   it('agrega un vuelo y un hotel, actualiza el badge y muestra el carrito', () => {
-    cy.findByRole('heading', { name: 'Air France', level: 3 }).should('be.visible')
+    cy.findByRole('heading', { name: 'Air France', level: 3 }).should(
+      'be.visible',
+    )
 
     cy.agregarALaReserva('Air France')
 
@@ -20,7 +22,10 @@ describe('Reserva', () => {
     cy.agregarALaReserva('Hôtel Le Meurice')
 
     cy.findByRole('link', { name: /Reserva, 2 ítems/ }).should('be.visible')
-    cy.findAllByRole('button', { name: /En la reserva/ }).should('have.length', 2)
+    cy.findAllByRole('button', { name: /En la reserva/ }).should(
+      'have.length',
+      2,
+    )
     cy.findByText(/2 ítems en tu reserva/).should('be.visible')
 
     cy.findByRole('link', { name: /Ver reserva/ }).click()

@@ -100,6 +100,28 @@ describe('DetalleDestino', () => {
     ).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('actualiza el banner con singular y plural al agregar ítems', async () => {
+    const user = userEvent.setup()
+    renderDetalle('paris')
+
+    const vuelo = await screen.findByText('Air France')
+    const hotel = screen.getByText('Hôtel Le Meurice')
+
+    await user.click(
+      within(vuelo.closest('article')).getByRole('button', {
+        name: /agregar a la reserva/i,
+      }),
+    )
+    expect(screen.getByText(/1 ítem en tu reserva/i)).toBeInTheDocument()
+
+    await user.click(
+      within(hotel.closest('article')).getByRole('button', {
+        name: /agregar a la reserva/i,
+      }),
+    )
+    expect(screen.getByText(/2 ítems en tu reserva/i)).toBeInTheDocument()
+  })
+
   it('deshabilita los ítems agotados', async () => {
     renderDetalle('paris')
 

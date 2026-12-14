@@ -41,10 +41,7 @@ describe('HotelCard', () => {
 
   it('muestra agotado y deshabilita el botón', () => {
     render(
-      <HotelCard
-        hotel={{ ...hotel, disponible: false }}
-        onAgregar={vi.fn()}
-      />,
+      <HotelCard hotel={{ ...hotel, disponible: false }} onAgregar={vi.fn()} />,
     )
 
     expect(screen.getByText('Agotado')).toBeInTheDocument()

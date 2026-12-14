@@ -35,13 +35,16 @@ export function useDestinos() {
     pedirJson(rutaDestinos(), { signal: controller.signal })
       .then((data) => {
         if (!Array.isArray(data)) {
-          throw new Error('La respuesta de destinos no tiene el formato esperado.')
+          throw new Error(
+            'La respuesta de destinos no tiene el formato esperado.',
+          )
         }
         if (!controller.signal.aborted) setDestinos(data)
       })
       .catch((err) => {
         // AbortError se produce al desmontar o al reintentar: no es un fallo real.
-        if (err.name !== 'AbortError' && !controller.signal.aborted) setError(err)
+        if (err.name !== 'AbortError' && !controller.signal.aborted)
+          setError(err)
       })
       .finally(() => {
         // Guard por señal: al abortar (StrictMode/retry) el finally de la

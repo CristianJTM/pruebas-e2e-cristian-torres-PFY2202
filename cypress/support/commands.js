@@ -19,7 +19,9 @@ Cypress.Commands.add('agregarALaReserva', (nombre) => {
  */
 Cypress.Commands.add('prepararReservaConDosItems', () => {
   cy.visit('/destino/paris')
-  cy.findByRole('heading', { name: 'Air France', level: 3 }).should('be.visible')
+  cy.findByRole('heading', { name: 'Air France', level: 3 }).should(
+    'be.visible',
+  )
 
   cy.agregarALaReserva('Air France')
   cy.agregarALaReserva('Hôtel Le Meurice')

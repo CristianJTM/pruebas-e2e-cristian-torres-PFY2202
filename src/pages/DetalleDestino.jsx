@@ -57,7 +57,9 @@ export default function DetalleDestino() {
 
   // El nombre/emoji viene del contexto REST; si aún no cargó, se usa el slug.
   const destino = destinos.find((d) => d.slug === slug)
-  const titulo = destino ? `${destino.emoji} ${destino.nombre}` : prettifySlug(slug)
+  const titulo = destino
+    ? `${destino.emoji} ${destino.nombre}`
+    : prettifySlug(slug)
   const destinoNombre = destino?.nombre ?? prettifySlug(slug)
 
   function alternarVuelo(vuelo) {

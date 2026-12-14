@@ -20,7 +20,9 @@ describe('Navegación y rutas', () => {
     cy.findByRole('status').should('be.visible')
     cy.findByRole('heading', { name: /Vuelos/ }).should('be.visible')
     cy.findByRole('heading', { name: /Hoteles/ }).should('be.visible')
-    cy.findByRole('heading', { name: 'Air France', level: 3 }).should('be.visible')
+    cy.findByRole('heading', { name: 'Air France', level: 3 }).should(
+      'be.visible',
+    )
     cy.findByRole('heading', { name: 'Hôtel Le Meurice', level: 3 }).should(
       'be.visible',
     )

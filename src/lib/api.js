@@ -18,16 +18,28 @@ export class ApiError extends Error {
  * @param {RequestInit} options  Opciones de fetch (signal, method, etc.)
  */
 export async function pedirJson(path, options = {}) {
-  const res = await fetch(`${API_BASE}${path}`, options)
+  let res
+  try {
+    res = await fetch(`${API_BASE}${path}`, options)
+  } catch (error) {
+    // AbortError es intencional (desmontaje/retry): se propaga sin traducir.
+    if (error?.name === 'AbortError') throw error
+    throw new ApiError(
+      'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
+    )
+  }
 
   if (!res.ok) {
     let detalle
     try {
       detalle = await res.json()
     } catch {
-      // La respuesta no era JSON; se usa el status como mensaje.
+      // La respuesta no era JSON; se usa un mensaje genérico con el status.
     }
-    throw new ApiError(detalle?.error || `Error ${res.status}`, res.status)
+    throw new ApiError(
+      detalle?.error || `El servidor respondió con un error (${res.status})`,
+      res.status,
+    )
   }
 
   return res.json()

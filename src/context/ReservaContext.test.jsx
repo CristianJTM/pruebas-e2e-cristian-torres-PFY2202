@@ -44,7 +44,10 @@ function renderProbe() {
 describe('ReservaContext', () => {
   describe('reducer (aislado, sin Provider)', () => {
     it('AGREGAR añade un ítem con cantidad mínima', () => {
-      const estado = reducer({ items: [] }, { type: 'AGREGAR', item: itemVuelo })
+      const estado = reducer(
+        { items: [] },
+        { type: 'AGREGAR', item: itemVuelo },
+      )
 
       expect(estado.items).toHaveLength(1)
       expect(estado.items[0]).toMatchObject({

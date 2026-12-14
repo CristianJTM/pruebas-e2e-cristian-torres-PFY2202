@@ -23,7 +23,10 @@ function crearClienteTest() {
  *   route: entrada inicial del MemoryRouter (p. ej. '/destino/paris')
  *   withDestinos: añade DestinosProvider (Home, DetalleDestino, Navbar)
  */
-export function renderWithProviders(ui, { route = '/', withDestinos = false } = {}) {
+export function renderWithProviders(
+  ui,
+  { route = '/', withDestinos = false } = {},
+) {
   const client = crearClienteTest()
 
   function Providers({ children }) {

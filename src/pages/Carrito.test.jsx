@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { graphql, HttpResponse } from 'msw'
+import { server } from '../test/server.js'
 import { renderWithProviders } from '../test/utils.jsx'
 import { formatearPrecio } from '../lib/formato.js'
 import Carrito from './Carrito.jsx'
@@ -56,7 +58,9 @@ describe('Carrito', () => {
     expect(
       screen.getByRole('heading', { name: /tu reserva está vacía/i }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /ver destinos/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /ver destinos/i }),
+    ).toBeInTheDocument()
   })
 
   it('lista los ítems de la reserva y muestra el total', () => {
@@ -69,9 +73,9 @@ describe('Carrito', () => {
     ).toBeInTheDocument()
     expect(screen.getByText('Air France')).toBeInTheDocument()
     expect(screen.getByText('Hôtel Le Meurice')).toBeInTheDocument()
-    expect(screen.getAllByText(formatearPrecio(1240000)).length).toBeGreaterThan(
-      0,
-    )
+    expect(
+      screen.getAllByText(formatearPrecio(1240000)).length,
+    ).toBeGreaterThan(0)
   })
 
   it('cambia la cantidad y recalcula el total', async () => {
@@ -82,9 +86,9 @@ describe('Carrito', () => {
 
     await user.click(screen.getByRole('button', { name: 'Aumentar pasajeros' }))
 
-    expect(screen.getAllByText(formatearPrecio(1840000)).length).toBeGreaterThan(
-      0,
-    )
+    expect(
+      screen.getAllByText(formatearPrecio(1840000)).length,
+    ).toBeGreaterThan(0)
   })
 
   it('vacía la reserva por completo', async () => {
@@ -106,9 +110,7 @@ describe('Carrito', () => {
 
     renderCarrito()
 
-    await user.click(
-      screen.getByRole('button', { name: /confirmar reserva/i }),
-    )
+    await user.click(screen.getByRole('button', { name: /confirmar reserva/i }))
 
     expect(screen.getByText(/ingresa tu nombre completo/i)).toBeInTheDocument()
     expect(screen.getByText(/ingresa un email válido/i)).toBeInTheDocument()
@@ -124,9 +126,7 @@ describe('Carrito', () => {
     renderCarrito()
     await llenarCheckout(user, 'cristian@correo.cl')
 
-    await user.click(
-      screen.getByRole('button', { name: /confirmar reserva/i }),
-    )
+    await user.click(screen.getByRole('button', { name: /confirmar reserva/i }))
 
     expect(await screen.findByText('¡Reserva confirmada!')).toBeInTheDocument()
     expect(screen.getByText(/RSV-/)).toBeInTheDocument()
@@ -144,15 +144,80 @@ describe('Carrito', () => {
     renderCarrito()
     await llenarCheckout(user, 'error@test.com')
 
-    await user.click(
-      screen.getByRole('button', { name: /confirmar reserva/i }),
-    )
+    await user.click(screen.getByRole('button', { name: /confirmar reserva/i }))
 
     expect(
       await screen.findByText('No pudimos confirmar tu reserva'),
     ).toBeInTheDocument()
-    expect(screen.getByText(/no se pudo procesar la reserva/i)).toBeInTheDocument()
+    expect(
+      screen.getByText(/no se pudo procesar la reserva/i),
+    ).toBeInTheDocument()
     expect(screen.getByText('Air France')).toBeInTheDocument()
     expect(screen.queryByText('¡Reserva confirmada!')).not.toBeInTheDocument()
+  })
+
+  it('vuelve a la home con el carrito vacío al pulsar Nueva reserva', async () => {
+    const user = userEvent.setup()
+    seedReserva([vuelo])
+
+    renderCarrito()
+    await llenarCheckout(user, 'cristian@correo.cl')
+
+    await user.click(screen.getByRole('button', { name: /confirmar reserva/i }))
+
+    expect(await screen.findByText('¡Reserva confirmada!')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Nueva reserva' }))
+
+    expect(
+      screen.getByRole('heading', { name: /tu reserva está vacía/i }),
+    ).toBeInTheDocument()
+  })
+
+  it('permite reintentar la mutación fallida desde ErrorMessage', async () => {
+    const user = userEvent.setup()
+    seedReserva([vuelo])
+
+    renderCarrito()
+    await llenarCheckout(user, 'cristian@correo.cl')
+
+    let intentos = 0
+    server.use(
+      graphql.mutation('CrearReserva', () => {
+        intentos += 1
+
+        if (intentos === 1) {
+          return HttpResponse.json({
+            errors: [{ message: 'Fallo temporal' }],
+          })
+        }
+
+        return HttpResponse.json({
+          data: {
+            crearReserva: {
+              codigo: 'RSV-RETRY1',
+              estado: 'CONFIRMADA',
+              total: 920000,
+              cliente: 'Cristian Torres',
+              email: 'cristian@correo.cl',
+              fechaViaje: '2999-01-01',
+              creadaEn: '2026-12-07T10:00:00.000Z',
+              items: [],
+            },
+          },
+        })
+      }),
+    )
+
+    await user.click(screen.getByRole('button', { name: /confirmar reserva/i }))
+
+    expect(
+      await screen.findByText('No pudimos confirmar tu reserva'),
+    ).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    expect(await screen.findByText('¡Reserva confirmada!')).toBeInTheDocument()
+    expect(screen.getByText('RSV-RETRY1')).toBeInTheDocument()
   })
 })

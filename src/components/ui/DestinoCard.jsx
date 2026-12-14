@@ -5,6 +5,7 @@ import { Link } from 'react-router'
  */
 export default function DestinoCard({ destino }) {
   const { slug, nombre, pais, emoji, descripcion, actividades } = destino
+  const actividadesSeguras = Array.isArray(actividades) ? actividades : []
 
   return (
     <Link
@@ -22,7 +23,7 @@ export default function DestinoCard({ destino }) {
       <p className="mt-2 line-clamp-2 text-sm text-slate-600">{descripcion}</p>
 
       <ul className="mt-3 flex flex-wrap gap-1.5">
-        {actividades.slice(0, 3).map((actividad) => (
+        {actividadesSeguras.slice(0, 3).map((actividad) => (
           <li
             key={actividad}
             className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700"

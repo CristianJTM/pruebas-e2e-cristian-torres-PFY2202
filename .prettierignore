@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+cypress/videos
+cypress/screenshots
+cypress/downloads
+package-lock.json
+README.md
+docs

@@ -42,10 +42,7 @@ describe('VueloCard', () => {
 
   it('muestra agotado y deshabilita el botón', () => {
     render(
-      <VueloCard
-        vuelo={{ ...vuelo, disponible: false }}
-        onAgregar={vi.fn()}
-      />,
+      <VueloCard vuelo={{ ...vuelo, disponible: false }} onAgregar={vi.fn()} />,
     )
 
     expect(screen.getByText('Agotado')).toBeInTheDocument()

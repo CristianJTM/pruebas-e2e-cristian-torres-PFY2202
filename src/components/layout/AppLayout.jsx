@@ -23,8 +23,8 @@ export default function AppLayout() {
           </main>
 
           <footer className="border-t border-slate-200 bg-white py-6 text-center text-sm text-slate-500">
-            © {new Date().getFullYear()} Agencia de Viajes — Desarrollo Frontend II
-            (PFY2202)
+            © {new Date().getFullYear()} Agencia de Viajes — Desarrollo Frontend
+            II (PFY2202)
           </footer>
         </div>
       </ReservaProvider>

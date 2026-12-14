@@ -31,7 +31,10 @@ describe('validarCheckout', () => {
   })
 
   it('rechaza un email inválido', () => {
-    const errores = validarCheckout({ ...formularioValido, email: 'sin-arroba' })
+    const errores = validarCheckout({
+      ...formularioValido,
+      email: 'sin-arroba',
+    })
     expect(errores.email).toMatch(/email válido/i)
   })
 

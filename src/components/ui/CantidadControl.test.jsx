@@ -41,11 +41,7 @@ describe('CantidadControl', () => {
 
   it('respeta una etiqueta personalizada', () => {
     render(
-      <CantidadControl
-        cantidad={2}
-        onChange={vi.fn()}
-        etiqueta="noches"
-      />,
+      <CantidadControl cantidad={2} onChange={vi.fn()} etiqueta="noches" />,
     )
 
     expect(

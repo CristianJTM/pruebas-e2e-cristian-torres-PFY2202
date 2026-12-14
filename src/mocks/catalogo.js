@@ -13,8 +13,14 @@ export const destinos = [
     nombre: 'París',
     pais: 'Francia',
     emoji: '🗼',
-    descripcion: 'La ciudad de la luz: arte, historia y gastronomía inolvidable.',
-    actividades: ['Torre Eiffel', 'Museo del Louvre', 'Crucero por el Sena', 'Barrio de Montmartre'],
+    descripcion:
+      'La ciudad de la luz: arte, historia y gastronomía inolvidable.',
+    actividades: [
+      'Torre Eiffel',
+      'Museo del Louvre',
+      'Crucero por el Sena',
+      'Barrio de Montmartre',
+    ],
     vuelos: [
       {
         id: 'v-paris-1',
@@ -79,8 +85,14 @@ export const destinos = [
     nombre: 'Tokio',
     pais: 'Japón',
     emoji: '🏯',
-    descripcion: 'Tradición milenaria y tecnología punta en una sola metrópolis.',
-    actividades: ['Cruce de Shibuya', 'Templo Senso-ji', 'Akihabara', 'Parque Ueno'],
+    descripcion:
+      'Tradición milenaria y tecnología punta en una sola metrópolis.',
+    actividades: [
+      'Cruce de Shibuya',
+      'Templo Senso-ji',
+      'Akihabara',
+      'Parque Ueno',
+    ],
     vuelos: [
       {
         id: 'v-tokyo-1',
@@ -145,8 +157,14 @@ export const destinos = [
     nombre: 'Nueva York',
     pais: 'Estados Unidos',
     emoji: '🗽',
-    descripcion: 'La gran manzana: rascacielos, museos y los mejores espectáculos.',
-    actividades: ['Times Square', 'Central Park', 'Estatua de la Libertad', 'Broadway'],
+    descripcion:
+      'La gran manzana: rascacielos, museos y los mejores espectáculos.',
+    actividades: [
+      'Times Square',
+      'Central Park',
+      'Estatua de la Libertad',
+      'Broadway',
+    ],
     vuelos: [
       {
         id: 'v-ny-1',
@@ -212,7 +230,12 @@ export const destinos = [
     pais: 'México',
     emoji: '🏖️',
     descripcion: 'Playas de arena blanca, mar turquesa y cultura maya.',
-    actividades: ['Playa Delfines', 'Chichén Itzá', 'Isla Mujeres', 'Cenotes de Xcaret'],
+    actividades: [
+      'Playa Delfines',
+      'Chichén Itzá',
+      'Isla Mujeres',
+      'Cenotes de Xcaret',
+    ],
     vuelos: [
       {
         id: 'v-cancun-1',

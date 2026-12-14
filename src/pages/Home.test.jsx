@@ -39,6 +39,18 @@ describe('Home', () => {
     )
   })
 
+  it('muestra un mensaje comprensible cuando falla la red', async () => {
+    server.use(http.get('/api/destinos', () => HttpResponse.error()))
+
+    renderWithProviders(<Home />, { withDestinos: true })
+
+    const alerta = await screen.findByRole('alert')
+    expect(alerta).toHaveTextContent(/No pudimos conectar/i)
+    expect(
+      screen.getByRole('button', { name: /reintentar/i }),
+    ).toBeInTheDocument()
+  })
+
   it('muestra un mensaje cuando no hay destinos', async () => {
     server.use(http.get('/api/destinos', () => HttpResponse.json([])))
 

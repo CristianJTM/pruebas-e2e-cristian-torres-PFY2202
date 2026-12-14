@@ -15,7 +15,9 @@ describe('Checkout', () => {
 
     cy.findByRole('button', { name: /Confirmar reserva/ }).click()
 
-    cy.findByRole('heading', { name: /¡Reserva confirmada!/ }).should('be.visible')
+    cy.findByRole('heading', { name: /¡Reserva confirmada!/ }).should(
+      'be.visible',
+    )
     cy.findByText(/^RSV-[A-Z0-9]+$/).should('be.visible')
     cy.findByText('Cristian Torres').should('be.visible')
     cy.findByText('cristian@example.com').should('be.visible')
@@ -29,6 +31,8 @@ describe('Checkout', () => {
 
     cy.findByRole('link', { name: /Reserva, 0 ítems/ }).click()
     cy.location('pathname').should('eq', '/carrito')
-    cy.findByRole('heading', { name: 'Tu reserva está vacía' }).should('be.visible')
+    cy.findByRole('heading', { name: 'Tu reserva está vacía' }).should(
+      'be.visible',
+    )
   })
 })

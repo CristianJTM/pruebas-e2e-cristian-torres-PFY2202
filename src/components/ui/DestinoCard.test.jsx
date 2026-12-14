@@ -24,10 +24,7 @@ describe('DestinoCard', () => {
   it('enlaza a la ruta de detalle del destino', () => {
     renderWithProviders(<DestinoCard destino={destino} />)
 
-    expect(screen.getByRole('link')).toHaveAttribute(
-      'href',
-      '/destino/paris',
-    )
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/destino/paris')
   })
 
   it('muestra como máximo 3 actividades', () => {
@@ -37,5 +34,13 @@ describe('DestinoCard', () => {
     expect(screen.getByText('Louvre')).toBeInTheDocument()
     expect(screen.getByText('Sena')).toBeInTheDocument()
     expect(screen.queryByText('Montmartre')).not.toBeInTheDocument()
+  })
+
+  it('no rompe si faltan las actividades', () => {
+    renderWithProviders(
+      <DestinoCard destino={{ ...destino, actividades: undefined }} />,
+    )
+
+    expect(screen.getByRole('heading', { name: 'París' })).toBeInTheDocument()
   })
 })

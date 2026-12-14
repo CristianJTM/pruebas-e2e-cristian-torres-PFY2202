@@ -35,6 +35,8 @@ GraphQL.
 | Cypress 16 | Pruebas E2E contra el dev server con MSW activo |
 | `@testing-library/cypress` | Selectores por rol, texto y label en los specs E2E |
 | `start-server-and-test` | Levanta Vite, espera el puerto 5173 y ejecuta Cypress |
+| ESLint 9 | Reglas de calidad y hooks de React (`npm run lint`) |
+| Prettier 3 | Formato consistente (`npm run format:check`) |
 
 ---
 
@@ -67,7 +69,8 @@ cypress/
 │  ├─ 01-navegacion.cy.js      # Home → detalle → 404 → vuelta
 │  ├─ 02-reserva.cy.js         # agregar vuelo + hotel → badge → carrito
 │  ├─ 03-checkout.cy.js        # formulario válido → RSV-… → carrito vacío
-│  └─ 04-manejo-errores.cy.js  # error@test.com, slug inválido, ?fail=500
+│  ├─ 04-manejo-errores.cy.js  # error@test.com, slug inválido, ?fail=500
+│  └─ 05-carrito.cy.js         # cantidades, quitar ítem y persistencia
 ├─ support/
 │  ├─ commands.js              # comandos reutilizables de los flujos
 │  ├─ e2e.js                   # add-commands de Testing Library
@@ -100,6 +103,8 @@ src/
 │  └─ ui/
 │     ├─ LoadingSpinner.jsx
 │     ├─ ErrorMessage.jsx
+│     ├─ AvailabilityBadge.jsx
+│     ├─ ReserveButton.jsx
 │     ├─ DestinoCard.jsx
 │     ├─ VueloCard.jsx
 │     ├─ HotelCard.jsx
@@ -311,6 +316,10 @@ Abrir http://localhost:5173/ (el mock se activa automáticamente en desarrollo).
 | `npm test` | Ejecuta la suite de tests una vez (`vitest run`) |
 | `npm run test:watch` | Tests en modo interactivo (`vitest`) |
 | `npm run test:coverage` | Tests + reporte de cobertura en `coverage/` |
+| `npm run lint` | ESLint sobre `src/`, `cypress/` y configuración |
+| `npm run lint:fix` | ESLint con correcciones automáticas |
+| `npm run format` | Prettier escribe el formato en todo el proyecto |
+| `npm run format:check` | Verifica el formato sin modificar archivos |
 | `npm run cy:open` | Abre Cypress en modo interactivo |
 | `npm run cy:run` | Ejecuta Cypress headless contra un server ya levantado |
 | `npm run e2e` | Todo-en-uno: levanta Vite, espera 5173, corre Cypress y apaga el server |
@@ -394,43 +403,48 @@ en `.gitignore` (no se versiona).
 
 ### Resultado de cobertura
 
-`npm run test:coverage` → **76 tests en 12 archivos, todos en verde.**
+`npm run test:coverage` → **99 tests en 20 archivos, todos en verde.**
 
-| Métrica | Resultado real | Mínimo de la pauta |
+| Métrica | Resultado real | Mínimo exigido |
 |---|---|---|
-| **Statements** | **85.50 %** | 60 % |
-| **Branches** | 92.47 % | (no obligatorio) |
-| **Functions** | **87.71 %** | 60 % |
-| **Lines** | **85.50 %** | 60 % |
+| **Statements** | **99.81 %** | 90 % |
+| **Branches** | **97.50 %** | 90 % |
+| **Functions** | **98.33 %** | 90 % |
+| **Lines** | **99.81 %** | 90 % |
+
+`vitest.config.js` fija `coverage.thresholds` en **90 %** para las cuatro
+métricas: si la cobertura baja del umbral, `npm run test:coverage` falla.
 
 Reporte completo generado por Vitest (Stmts / Branch / Funcs / Lines):
 
 | Archivo | % Stmts | % Branch | % Funcs | % Lines |
 |---|---|---|---|---|
-| `src/App.jsx` | 0 | 0 | 0 | 0 |
-| `src/components/layout/AppLayout.jsx` | 0 | 0 | 0 | 0 |
-| `src/components/layout/Navbar.jsx` | 0 | 0 | 0 | 0 |
+| `src/App.jsx` | 100 | 100 | 100 | 100 |
+| `src/components/layout/AppLayout.jsx` | 100 | 100 | 100 | 100 |
+| `src/components/layout/Navbar.jsx` | 100 | 100 | 100 | 100 |
+| `src/components/ui/AvailabilityBadge.jsx` | 100 | 100 | 100 | 100 |
 | `src/components/ui/CantidadControl.jsx` | 100 | 100 | 100 | 100 |
 | `src/components/ui/DestinoCard.jsx` | 100 | 100 | 100 | 100 |
 | `src/components/ui/ErrorMessage.jsx` | 100 | 100 | 100 | 100 |
 | `src/components/ui/HotelCard.jsx` | 100 | 100 | 100 | 100 |
 | `src/components/ui/LoadingSpinner.jsx` | 100 | 100 | 100 | 100 |
-| `src/components/ui/ReservaExitosa.jsx` | 100 | 50 | 100 | 100 |
+| `src/components/ui/ReservaExitosa.jsx` | 100 | 100 | 100 | 100 |
+| `src/components/ui/ReserveButton.jsx` | 100 | 100 | 100 | 100 |
 | `src/components/ui/ResumenReserva.jsx` | 100 | 100 | 100 | 100 |
 | `src/components/ui/VueloCard.jsx` | 100 | 100 | 100 | 100 |
-| `src/context/DestinosContext.jsx` | 84.61 | 66.66 | 100 | 84.61 |
-| `src/context/ReservaContext.jsx` | 97.70 | 90.24 | 100 | 97.70 |
-| `src/hooks/useDestinos.js` | 96.07 | 85.71 | 100 | 96.07 |
-| `src/lib/api.js` | 93.10 | 71.42 | 100 | 93.10 |
-| `src/lib/apolloClient.js` | 0 | 0 | 0 | 0 |
+| `src/context/DestinosContext.jsx` | 100 | 100 | 100 | 100 |
+| `src/context/ReservaContext.jsx` | 97.80 | 90.24 | 100 | 97.80 |
+| `src/hooks/useDestinos.js` | 100 | 93.33 | 100 | 100 |
+| `src/lib/api.js` | 100 | 100 | 100 | 100 |
+| `src/lib/apolloClient.js` | 100 | 100 | 100 | 100 |
 | `src/lib/formato.js` | 100 | 100 | 100 | 100 |
 | `src/lib/limites.js` | 100 | 100 | 100 | 100 |
 | `src/lib/validarCheckout.js` | 100 | 100 | 100 | 100 |
-| `src/pages/Carrito.jsx` | 98.88 | 97.91 | 81.81 | 98.88 |
-| `src/pages/DetalleDestino.jsx` | 100 | 96.77 | 100 | 100 |
+| `src/pages/Carrito.jsx` | 100 | 98.07 | 91.66 | 100 |
+| `src/pages/DetalleDestino.jsx` | 100 | 100 | 100 | 100 |
 | `src/pages/Home.jsx` | 100 | 100 | 100 | 100 |
-| `src/pages/NotFound.jsx` | 0 | 0 | 0 | 0 |
-| **Total** | **85.50** | **92.47** | **87.71** | **85.50** |
+| `src/pages/NotFound.jsx` | 100 | 100 | 100 | 100 |
+| **Total** | **99.81** | **97.50** | **98.33** | **99.81** |
 
 #### Captura del reporte
 
@@ -441,10 +455,12 @@ Reporte completo generado por Vitest (Stmts / Branch / Funcs / Lines):
 | Capa | Archivos de test | Casos principales |
 |---|---|---|
 | Funciones puras | `lib/formato.test.js`, `lib/validarCheckout.test.js` | precios/fechas, nombre/email/fecha de viaje |
-| Hook | `hooks/useDestinos.test.js` | éxito, error 500 vía `server.use()`, abort y retry |
-| Contexto | `context/ReservaContext.test.jsx` | reducer `AGREGAR`/`QUITAR`/`CAMBIAR_CANTIDAD`/`VACIAR`, clamp 1–30 y `localStorage` corrupto |
-| Componentes | `components/ui/*.test.jsx` | `DestinoCard` (link), `CantidadControl` (MIN/MAX), `ErrorMessage` (retry), `VueloCard`/`HotelCard` (disponible/agotado, en reserva y disponibilidad) |
-| Páginas | `pages/*.test.jsx` | `Home` (loading/data/error), `DetalleDestino` (GraphQL, agregar/quitar vuelo y hotel, agotados, sin resultados y retry) y `Carrito` (checkout exitoso y `error@test.com`) |
+| Cliente HTTP | `lib/api.test.js` | éxito JSON, error con JSON, error sin JSON y fallo de red traducido |
+| Hook | `hooks/useDestinos.test.js` | éxito, error 500, respuesta no-array, abort y retry |
+| Contexto | `context/ReservaContext.test.jsx`, `context/DestinosContext.test.jsx` | reducer, clamp 1–30, `localStorage` corrupto, provider y error de uso |
+| Layout | `components/layout/*.test.jsx` | `Navbar` (badge 0/1/2), `AppLayout` (Outlet, footer y scroll) |
+| Componentes | `components/ui/*.test.jsx` | tarjetas, `AvailabilityBadge`/`ReserveButton`, `CantidadControl`, `ErrorMessage` y `ReservaExitosa` |
+| Páginas / rutas | `App.test.jsx`, `pages/*.test.jsx` | `Home` (loading/data/error/red), `DetalleDestino`, `Carrito` (éxito, error, retry y Nueva reserva), `NotFound` y 404 |
 
 ### Entorno de test
 
@@ -463,7 +479,7 @@ Reporte completo generado por Vitest (Stmts / Branch / Funcs / Lines):
 
 ## 🧭 Pruebas E2E (Cypress)
 
-Esta entrega agrega **4 specs con 7 pruebas E2E** que recorren los flujos
+Esta entrega agrega **5 specs con 10 pruebas E2E** que recorren los flujos
 principales de la app como lo haría un usuario. Corren contra el **dev server
 real** (`npm run dev:e2e`, puerto 5173) con **MSW activo**, reutilizando los
 mismos handlers REST/GraphQL que desarrollo y las pruebas unitarias. **No se
@@ -474,7 +490,7 @@ peticiones en el navegador.
 
 | Comando | Uso |
 |---|---|
-| `npm run e2e` | **Todo-en-uno**: levanta Vite, espera `http://localhost:5173`, corre los 4 specs en Chrome headless y apaga el server. Es el comando recomendado. |
+| `npm run e2e` | **Todo-en-uno**: levanta Vite, espera `http://localhost:5173`, corre los 5 specs en Chrome headless y apaga el server. Es el comando recomendado. |
 | `npm run cy:open` | Modo interactivo para desarrollo. Requiere tener `npm run dev:e2e` corriendo en otra terminal. |
 | `npm run cy:run` | Cypress headless contra un server ya levantado. |
 
@@ -489,19 +505,21 @@ peticiones en el navegador.
 | `02-reserva.cy.js` | 1 | Agregar `Air France` y `Hôtel Le Meurice` → badge del Navbar en 2 → carrito con subtotales `$920.000` / `$320.000` y total `$1.240.000`. |
 | `03-checkout.cy.js` | 1 | Formulario válido (nombre, email, fecha futura) → mutation `CrearReserva` → código `RSV-…` → carrito vacío. |
 | `04-manejo-errores.cy.js` | 3 | `error@test.com` conserva el carrito; slug inexistente muestra error GraphQL; `/?fail=500` muestra `ErrorMessage` con `Reintentar`. |
+| `05-carrito.cy.js` | 3 | Cambio de cantidad de pasajeros, quitar un ítem y persistencia del carrito tras recargar. |
 
 ### Evidencia de la corrida
 
 ```text
 Cypress: 16.5.0
 Browser: Chrome 158 (headless)
-Specs:   4
+Specs:   5
 
 ✔  01-navegacion.cy.js       00:04   2   2   -   -   -
 ✔  02-reserva.cy.js          00:02   1   1   -   -   -
 ✔  03-checkout.cy.js         00:04   1   1   -   -   -
 ✔  04-manejo-errores.cy.js   00:09   3   3   -   -   -
-✔  All specs passed!         00:21   7   7   -   -   -
+✔  05-carrito.cy.js          00:06   3   3   -   -   -
+✔  All specs passed!         00:27   10  10  -   -   -
 
 Screenshots: 0
 Video: false
@@ -512,8 +530,8 @@ Retries: 0
 
 ![Reporte de Cypress E2E](docs/cypress-e2e.png)
 
-La suite completa se ejecutó **cinco veces consecutivas** con el mismo
-resultado: **7/7 pruebas verdes, 0 fallos**.
+La suite completa se ejecutó en las verificaciones finales con el mismo
+resultado: **10/10 pruebas verdes, 0 fallos**.
 
 ### Nota técnica
 
@@ -538,6 +556,21 @@ el evento `load` en Chrome.
   `localStorage`.
 - MSW no se resetea: sus handlers son deterministas y los errores se disparan
   con los triggers existentes (`?fail=500`, `error@test.com`, slug inválido).
+
+---
+
+## 🧹 Calidad de código
+
+| Comando | Qué hace |
+|---|---|
+| `npm run lint` | ESLint 9 (flat config) con reglas de React, hooks y `no-unused-vars` |
+| `npm run lint:fix` | Aplica correcciones automáticas |
+| `npm run format` | Prettier 3 escribe el formato en todo el proyecto |
+| `npm run format:check` | Falla si algún archivo no está formateado |
+
+Configuración: `eslint.config.js`, `.prettierrc` y `.prettierignore`.
+`public/mockServiceWorker.js` y `scripts/` quedan fuera del lint por ser
+artefactos generados o scripts de build.
 
 ---
 

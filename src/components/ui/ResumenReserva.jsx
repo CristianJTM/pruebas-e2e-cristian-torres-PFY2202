@@ -6,7 +6,9 @@ import { formatearPrecio } from '../../lib/formato.js'
 export default function ResumenReserva({ cantidadItems, total, onVaciar }) {
   return (
     <aside className="card p-6">
-      <h2 className="text-lg font-bold text-slate-900">Resumen de la reserva</h2>
+      <h2 className="text-lg font-bold text-slate-900">
+        Resumen de la reserva
+      </h2>
 
       <dl className="mt-4 space-y-2 text-sm">
         <div className="flex justify-between">

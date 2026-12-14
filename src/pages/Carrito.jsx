@@ -104,9 +104,7 @@ export default function Carrito() {
     if (error) reset()
   }
 
-  async function manejarEnvio(evento) {
-    evento.preventDefault()
-
+  async function enviarReserva() {
     const erroresValidacion = validarCheckout(formulario)
     if (Object.keys(erroresValidacion).length > 0) {
       setErrores(erroresValidacion)
@@ -139,6 +137,11 @@ export default function Carrito() {
     } catch {
       // Apollo expone el error en `error`; los ítems se conservan.
     }
+  }
+
+  function manejarEnvio(evento) {
+    evento.preventDefault()
+    enviarReserva()
   }
 
   if (reservaConfirmada) {
@@ -236,7 +239,11 @@ export default function Carrito() {
             onVaciar={vaciar}
           />
 
-          <form onSubmit={manejarEnvio} className="card space-y-4 p-6" noValidate>
+          <form
+            onSubmit={manejarEnvio}
+            className="card space-y-4 p-6"
+            noValidate
+          >
             <h2 className="text-lg font-bold text-slate-900">
               Datos del cliente
             </h2>
@@ -337,6 +344,7 @@ export default function Carrito() {
               <ErrorMessage
                 title="No pudimos confirmar tu reserva"
                 message={error.message}
+                onRetry={enviarReserva}
               />
             )}
 

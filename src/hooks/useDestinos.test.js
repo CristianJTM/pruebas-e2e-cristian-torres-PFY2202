@@ -33,6 +33,19 @@ describe('useDestinos', () => {
     expect(result.current.destinos).toEqual([])
   })
 
+  it('expone un error si la respuesta no es un arreglo', async () => {
+    server.use(
+      http.get('/api/destinos', () => HttpResponse.json({ destinos: [] })),
+    )
+
+    const { result } = renderHook(() => useDestinos())
+
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    expect(result.current.error).toBeInstanceOf(Error)
+    expect(result.current.error.message).toMatch(/formato esperado/i)
+  })
+
   it('aborta la petición al desmontar (no actualiza estado)', () => {
     const abortSpy = vi.spyOn(AbortController.prototype, 'abort')
 
